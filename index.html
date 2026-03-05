@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberDeck OS</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #050505;
+            color: #00ff41;
+            font-family: 'JetBrains Mono', monospace;
+            overflow-x: hidden;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: 
+                linear-gradient(rgba(0,255,65,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,255,65,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .scanline {
+            position: fixed;
+            top: 0; left: 0; right: 0; height: 5px;
+            background: rgba(0,255,65,0.1);
+            animation: scan 8s linear infinite;
+            pointer-events: none;
+            z-index: 2;
+        }
+        @keyframes scan {
+            0% { transform: translateY(-100vh); }
+            100% { transform: translateY(100vh); }
+        }
+        .container {
+            position: relative;
+            z-index: 3;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            border: 2px solid #00ff41;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            background: rgba(0,20,0,0.8);
+            box-shadow: 0 0 20px rgba(0,255,65,0.2);
+        }
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #00ff41;
+            padding-bottom: 1rem;
+        }
+        .system-name { font-size: 1.5rem; font-weight: 700; text-shadow: 0 0 10px rgba(0,255,65,0.5); }
+        .status { color: #ff0080; animation: blink 1s infinite; }
+        @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+        
+        .grid-system {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        .panel {
+            border: 2px solid #00ff41;
+            background: rgba(0,20,0,0.9);
+            padding: 1.5rem;
+            position: relative;
+        }
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: -2px; left: -2px;
+            width: 10px; height: 10px;
+            background: #00ff41;
+        }
+        .panel::after {
+            content: '';
+            position: absolute;
+            bottom: -2px; right: -2px;
+            width: 10px; height: 10px;
+            background: #00ff41;
+        }
+        .panel-header {
+            border-bottom: 1px solid #00ff41;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .panel-title { font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.1em; }
+        
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(0,255,65,0.2);
+        }
+        .data-row:last-child { border-bottom: none; }
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 0.5rem;
+            height: 100px;
+            margin-top: 1rem;
+        }
+        .bar {
+            flex: 1;
+            background: linear-gradient(to top, #00ff41, #008f11);
+            min-height: 10px;
+            position: relative;
+        }
+        .bar::after {
+            content: attr(data-value);
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+        }
+        .terminal {
+            margin-top: 2rem;
+            border: 2px solid #00ff41;
+            padding: 1rem;
+            background: #000;
+            height: 200px;
+            overflow-y: auto;
+        }
+        .terminal-line { margin-bottom: 0.5rem; font-size: 0.875rem; }
+        .prompt { color: #ff0080; }
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 18px;
+            background: #00ff41;
+            animation: cursor-blink 1s infinite;
+            vertical-align: middle;
+        }
+        @keyframes cursor-blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+        
+        .neon-pink { color: #ff0080; text-shadow: 0 0 5px rgba(255,0,128,0.5); }
+        .neon-blue { color: #00ffff; text-shadow: 0 0 5px rgba(0,255,255,0.5); }
+    </style>
+</head>
+<body>
+    <div class="scanline"></div>
+    <div class="container">
+        <header class="header">
+            <div class="header-top">
+                <div class="system-name">CYBERDECK_OS v2.4.1</div>
+                <div class="status">● ONLINE</div>
+            </div>
+            <div style="display: flex; gap: 2rem; font-size: 0.875rem;">
+                <div>SYS_TEMP: <span class="neon-pink">45°C</span></div>
+                <div>UPTIME: <span class="neon-blue">14:23:11:07</span></div>
+                <div>NET: <span class="neon-pink">ENCRYPTED</span></div>
+            </div>
+        </header>
+
+        <div class="grid-system">
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Network Traffic</span>
+                    <span class="neon-blue">LIVE</span>
+                </div>
+                <div class="bar-chart">
+                    <div class="bar" style="height: 40%" data-value="40%"></div>
+                    <div class="bar" style="height: 65%" data-value="65%"></div>
+                    <div class="bar" style="height: 80%" data-value="80%"></div>
+                    <div class="bar" style="height: 55%" data-value="55%"></div>
+                    <div class="bar" style="height: 90%" data-value="90%"></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Active Nodes</span>
+                    <span class="neon-pink">12</span>
+                </div>
+                <div class="data-row">
+                    <span>Node_Alpha</span>
+                    <span class="neon-blue">CONNECTED</span>
+                </div>
+                <div class="data-row">
+                    <span>Node_Beta</span>
+                    <span class="neon-blue">CONNECTED</span>
+                </div>
+                <div class="data-row">
+                    <span>Node_Gamma</span>
+                    <span class="neon-pink">SYNCING...</span>
+                </div>
+                <div class="data-row">
+                    <span>Node_Delta</span>
+                    <span class="neon-blue">CONNECTED</span>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">System Resources</span>
+                    <span class="neon-blue">OPTIMAL</span>
+                </div>
+                <div class="data-row">
+                    <span>CPU Usage</span>
+                    <span class="neon-pink">34%</span>
+                </div>
+                <div class="data-row">
+                    <span>Memory</span>
+                    <span class="neon-blue">12.4/32 GB</span>
+                </div>
+                <div class="data-row">
+                    <span>Storage</span>
+                    <span class="neon-blue">2.1/10 TB</span>
+                </div>
+                <div class="data-row">
+                    <span>Bandwidth</span>
+                    <span class="neon-pink">1.2 GB/s</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="terminal">
+            <div class="terminal-line"><span class="prompt">root@cyberdeck:~$</span> init_sequence --start</div>
+            <div class="terminal-line">[OK] Kernel loaded</div>
+            <div class="terminal-line">[OK] Network interfaces configured</div>
+            <div class="terminal-line">[OK] Encryption keys generated</div>
+            <div class="terminal-line"><span class="prompt">root@cyberdeck:~$</span> scan_network --deep</div>
+            <div class="terminal-line">Scanning subnet 192.168.1.0/24...</div>
+            <div class="terminal-line">Found 12 active hosts</div>
+            <div class="terminal-line"><span class="prompt">root@cyberdeck:~$</span> <span class="cursor"></span></div>
+        </div>
+    </div>
+</body>
+</html>
